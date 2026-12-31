@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">전화 걸까요?</string>
+    <string name="app_title">전화 걸까요?</string>
+    <string name="app_subtitle">전화 걸기 전에 한 번 더 확인해요</string>
+
+    <string name="section_enable_title">발신 확인</string>
+    <string name="section_enable_desc">켜 두면 전화를 걸기 전에 확인창이 떠요</string>
+
+    <string name="section_permission_title">필수 설정</string>
+    <string name="role_title">기본 발신 전환 앱</string>
+    <string name="role_desc">전화를 가로채 확인창을 띄우려면 꼭 필요해요</string>
+    <string name="overlay_title">다른 앱 위에 표시</string>
+    <string name="overlay_desc">통화 화면 위에 확인창을 띄우는 데 필요해요</string>
+    <string name="contacts_title">연락처 이름 표시</string>
+    <string name="contacts_desc">선택 · 상대 이름을 함께 보여 줘요</string>
+    <string name="bluetooth_title">블루투스 연결 감지</string>
+    <string name="bluetooth_desc">선택 · 블루투스 연결 시 자동 건너뛰기에 사용해요</string>
+
+    <string name="section_mode_title">확인 방식</string>
+    <string name="mode_buttons">버튼 (취소 / 전화 걸기)</string>
+    <string name="mode_slider">밀어서 걸기 (슬라이더)</string>
+    <string name="preview_button">미리보기</string>
+
+    <string name="section_skip_title">자동 건너뛰기</string>
+    <string name="section_skip_desc">연결되어 있을 때는 확인창 없이 바로 걸어요</string>
+    <string name="skip_bluetooth">블루투스 연결 시</string>
+    <string name="skip_car">안드로이드 오토 연결 시</string>
+    <string name="skip_locked">화면 잠김 시</string>
+
+    <string name="section_stats_title">실수로 막은 전화</string>
+    <string name="stats_today">오늘</string>
+    <string name="stats_total">누적</string>
+    <string name="count_format">%1$d회</string>
+    <string name="count_zero">0회</string>
+
+    <string name="footer_note">광고 없음 · 100% 한글 · 데이터는 폰 밖으로 나가지 않아요</string>
+
+    <string name="status_ok">허용됨</string>
+    <string name="status_need">설정 필요</string>
+    <string name="status_optional">선택 허용</string>
+    <string name="status_unsupported">지원 안 됨</string>
+    <string name="status_bluetooth_basic">기본 허용</string>
+
+    <string name="confirm_title">전화 걸까요?</string>
+    <string name="confirm_countdown">%1$d초 안에 확인하지 않으면 자동으로 취소돼요</string>
+    <string name="btn_cancel">취소</string>
+    <string name="btn_call">전화 걸기</string>
+    <string name="slider_label">밀어서 전화 걸기</string>
+    <string name="slider_arrow">→</string>
+
+    <string name="toast_overlay_needed">\'다른 앱 위에 표시\' 권한이 없어 확인창을 띄우지 못했어요. 전화는 그대로 연결돼요.</string>
+    <string name="toast_timeout">시간이 초과되어 전화를 취소했어요</string>
+    <string name="toast_cancelled">전화를 취소했어요</string>
+    <string name="toast_call_placed">전화를 겁니다</string>
+    <string name="toast_preview_call">미리보기예요. 실제 전화는 걸리지 않아요</string>
+    <string name="toast_preview_cancel">미리보기예요. 실제 전화는 취소되지 않아요</string>
+    <string name="toast_preview_timeout">미리보기 종료 (실제 전화는 취소되지 않아요)</string>
+    <string name="toast_role_unsupported">이 기기에서는 발신 전환 역할을 지원하지 않아요</string>
+    <string name="toast_role_already">이미 기본 발신 전환 앱으로 설정되어 있어요</string>
+    <string name="toast_role_failed">설정 화면을 열지 못했어요</string>
+    <string name="toast_settings_failed">설정 화면을 열지 못했어요</string>
+    <string name="toast_contacts_already">이미 연락처 권한이 허용되어 있어요</string>
+    <string name="toast_bluetooth_already">이미 블루투스 권한이 허용되어 있어요</string>
+    <string name="toast_bluetooth_no_need">이 안드로이드 버전에서는 추가 허용이 필요 없어요</string>
+</resources>
