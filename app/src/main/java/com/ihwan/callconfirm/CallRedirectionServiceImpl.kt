@@ -70,13 +70,12 @@ class CallRedirectionServiceImpl : CallRedirectionService() {
             return
         }
 
-        // 5) 확인창을 띄울 권한(다른 앱 위에 표시)이 없으면 확인창을 못 띄우므로
-        //    전화를 막지 않고 그대로 연결한 뒤 안내합니다.
-        if (!Settings.canDrawOverlays(this)) {
-            prefs.recordEvent(rawNumber, "오버레이 권한 없음 → 건너뜀")
-            Toast.makeText(applicationContext, R.string.toast_overlay_needed, Toast.LENGTH_LONG).show()
-            passThrough()
-            return
+        // 5) Samsung One UI 등 일부 기기에서 바인딩된 CallRedirectionService 컨텍스트의
+        //    Settings.canDrawOverlays()가 실제 허용 상태와 다르게 false를 반환할 수 있으므로
+        //    사전 차단하지 않고 즉시 오버레이 표시를 시도합니다. (실패 시 Activity 폴백)
+        val canDraw = try { Settings.canDrawOverlays(applicationContext) } catch (_: Throwable) { false }
+        if (!canDraw) {
+            prefs.recordEvent(rawNumber, "권한체크 false → 강제시도")
         }
 
         val number = PhoneUtil.normalize(rawNumber)
