@@ -68,6 +68,24 @@ class AppPrefs(context: Context) {
     val totalCount: Int
         get() = sp.getInt(KEY_TOTAL_COUNT, 0)
 
+    /** 진단용 마지막 동작 기록 ("HH:mm:ss · 번호 일부 · 결과") — 비어 있으면 아직 기록 없음 */
+    val lastEvent: String
+        get() = sp.getString(KEY_LAST_EVENT, "") ?: ""
+
+    /** 진단용으로 마지막 동작을 1줄 기록합니다. 예: "16:31:02 · 끝 5678 · 오버레이 표시됨" */
+    fun recordEvent(number: String, result: String) {
+        val time = SimpleDateFormat("HH:mm:ss", Locale.KOREA).format(Date())
+        val line = "$time · ${briefNumber(number)} · $result"
+        sp.edit().putString(KEY_LAST_EVENT, line).apply()
+    }
+
+    /** 번호 전체는 남기지 않고 끝 4자리만 진단 기록에 씁니다. */
+    private fun briefNumber(number: String): String {
+        val digits = number.filter { it in '0'..'9' }
+        if (digits.isEmpty()) return "번호 없음"
+        return if (digits.length <= 4) digits else "끝 " + digits.takeLast(4)
+    }
+
     /** 취소 1회를 기록합니다. 날짜가 바뀌면 오늘 횟수는 새로 셉니다. */
     fun recordCancel() {
         val day = today()
@@ -93,6 +111,7 @@ class AppPrefs(context: Context) {
         private const val KEY_TODAY_DATE = "today_date"
         private const val KEY_TODAY_COUNT = "today_count"
         private const val KEY_TOTAL_COUNT = "total_count"
+        private const val KEY_LAST_EVENT = "last_event"
 
         fun today(): String = SimpleDateFormat("yyyy-MM-dd", Locale.KOREA).format(Date())
     }

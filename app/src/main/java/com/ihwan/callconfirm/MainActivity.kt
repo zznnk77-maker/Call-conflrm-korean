@@ -40,6 +40,7 @@ class MainActivity : Activity() {
     private lateinit var swSkipLocked: Switch
     private lateinit var tvTodayCount: TextView
     private lateinit var tvTotalCount: TextView
+    private lateinit var tvLastEvent: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -64,6 +65,7 @@ class MainActivity : Activity() {
         swSkipLocked = findViewById(R.id.swSkipLocked)
         tvTodayCount = findViewById(R.id.tvTodayCount)
         tvTotalCount = findViewById(R.id.tvTotalCount)
+        tvLastEvent = findViewById(R.id.tvLastEvent)
 
         swEnabled.setOnCheckedChangeListener { _, isChecked -> prefs.enabled = isChecked }
         swSkipBluetooth.setOnCheckedChangeListener { _, isChecked -> prefs.skipBluetooth = isChecked }
@@ -109,6 +111,10 @@ class MainActivity : Activity() {
 
         tvTodayCount.text = getString(R.string.count_format, prefs.todayCount)
         tvTotalCount.text = getString(R.string.count_format, prefs.totalCount)
+
+        val last = prefs.lastEvent
+        val lastText = if (last.isBlank()) getString(R.string.last_event_none) else last
+        tvLastEvent.text = getString(R.string.last_event_format, lastText)
     }
 
     private fun bindStatus(

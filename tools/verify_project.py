@@ -82,6 +82,8 @@ def collect_values(tree, path):
             dimens.add(name)
         elif tag == "style":
             styles.add(name)
+            # R.style 에서는 점(.)이 밑줄(_)로 바뀝니다. (Theme.CallConfirm → Theme_CallConfirm)
+            styles.add(name.replace(".", "_"))
         elif tag in ("item", "integer", "bool", "plurals", "array"):
             pass
 
