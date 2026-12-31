@@ -21,16 +21,26 @@ class SlideToCallView @JvmOverloads constructor(
     var onSlideComplete: (() -> Unit)? = null
 
     private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = context.getColor(R.color.track)
+        color = context.getColor(R.color.slider_track)
     }
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = context.getColor(R.color.accent)
+        color = context.getColor(R.color.slider_fill)
+    }
+    private val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = context.resources.displayMetrics.density * 1.2f
+        color = context.getColor(R.color.dialog_stroke)
     }
     private val thumbPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = context.getColor(R.color.slider_thumb)
     }
+    private val thumbRingPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = context.resources.displayMetrics.density * 1f
+        color = context.getColor(R.color.accent_light)
+    }
     private val arrowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = context.getColor(R.color.accent)
+        color = context.getColor(R.color.on_accent)
         textAlign = Paint.Align.CENTER
         textSize = resources.getDimension(R.dimen.slider_arrow_size)
         isFakeBoldText = true
@@ -76,6 +86,11 @@ class SlideToCallView @JvmOverloads constructor(
             canvas.drawRoundRect(rect, radius, radius, fillPaint)
         }
 
+        // 골드 헤어라인 테두리
+        val strokeInset = borderPaint.strokeWidth / 2f
+        rect.set(strokeInset, strokeInset, w - strokeInset, h - strokeInset)
+        canvas.drawRoundRect(rect, radius - strokeInset, radius - strokeInset, borderPaint)
+
         val labelAlpha = ((1f - progress * 1.8f).coerceIn(0f, 1f) * 255f).toInt()
         labelPaint.alpha = labelAlpha
         val labelBaseline = h / 2f - (labelPaint.fontMetrics.ascent + labelPaint.fontMetrics.descent) / 2f
@@ -85,6 +100,7 @@ class SlideToCallView @JvmOverloads constructor(
         val thumbRadius = radius - thumbMargin
         val thumbCenterX = radius + travel * progress
         canvas.drawCircle(thumbCenterX, h / 2f, thumbRadius, thumbPaint)
+        canvas.drawCircle(thumbCenterX, h / 2f, thumbRadius - thumbRingPaint.strokeWidth, thumbRingPaint)
 
         val arrowBaseline = h / 2f - (arrowPaint.fontMetrics.ascent + arrowPaint.fontMetrics.descent) / 2f
         canvas.drawText(arrow, thumbCenterX, arrowBaseline, arrowPaint)

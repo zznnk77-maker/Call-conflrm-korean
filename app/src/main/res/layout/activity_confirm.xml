@@ -13,22 +13,31 @@
         android:layout_marginLeft="20dp"
         android:layout_marginRight="20dp"
         android:background="@drawable/bg_dialog"
+        android:elevation="16dp"
         android:orientation="vertical"
         android:padding="24dp">
 
+        <!-- 미니 골드 배지 -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/confirm_title"
-            android:textColor="@color/text_secondary"
-            android:textSize="14sp" />
+            android:background="@drawable/bg_badge_gold"
+            android:letterSpacing="0.12"
+            android:paddingLeft="12dp"
+            android:paddingTop="4dp"
+            android:paddingRight="12dp"
+            android:paddingBottom="4dp"
+            android:text="@string/confirm_badge"
+            android:textColor="@color/accent"
+            android:textSize="11sp"
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/tvName"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:textColor="@color/text_primary"
+            android:layout_marginTop="14dp"
+            android:textColor="@color/ivory"
             android:textSize="22sp"
             android:textStyle="bold" />
 
@@ -37,7 +46,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:textColor="@color/text_primary"
+            android:textColor="@color/ivory"
             android:textSize="32sp"
             android:textStyle="bold" />
 
@@ -45,7 +54,7 @@
             android:id="@+id/tvCountdown"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
+            android:layout_marginTop="16dp"
             android:textColor="@color/text_secondary"
             android:textSize="13sp" />
 
@@ -54,17 +63,16 @@
             style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="match_parent"
             android:layout_height="6dp"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="10dp"
             android:max="1000"
             android:progress="1000"
-            android:progressBackgroundTint="@color/track"
-            android:progressTint="@color/accent" />
+            android:progressDrawable="@drawable/progress_gold" />
 
         <LinearLayout
             android:id="@+id/layoutButtons"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="22dp"
+            android:layout_marginTop="24dp"
             android:orientation="horizontal">
 
             <Button
@@ -76,7 +84,7 @@
                 android:stateListAnimator="@null"
                 android:text="@string/btn_cancel"
                 android:textAllCaps="false"
-                android:textColor="@color/text_primary"
+                android:textColor="@color/button_secondary_text"
                 android:textSize="17sp"
                 android:textStyle="bold" />
 
@@ -102,7 +110,7 @@
             android:id="@+id/layoutSlider"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="22dp"
+            android:layout_marginTop="24dp"
             android:orientation="vertical"
             android:visibility="gone">
 

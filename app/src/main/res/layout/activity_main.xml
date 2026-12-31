@@ -24,10 +24,17 @@
             android:textSize="28sp"
             android:textStyle="bold" />
 
+        <!-- 샴페인 골드 포인트 디바이더 -->
+        <View
+            android:layout_width="28dp"
+            android:layout_height="2dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_gold_divider" />
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="8dp"
             android:text="@string/app_subtitle"
             android:textColor="@color/text_secondary"
             android:textSize="14sp" />
@@ -69,7 +76,9 @@
                 android:id="@+id/swEnabled"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginLeft="12dp" />
+                android:layout_marginLeft="12dp"
+                android:thumb="@drawable/sw_thumb"
+                android:track="@drawable/sw_track" />
         </LinearLayout>
 
         <!-- 필수 설정 -->
@@ -330,11 +339,11 @@
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
                 android:layout_marginTop="10dp"
-                android:background="@drawable/bg_button_secondary"
+                android:background="@drawable/bg_button_outline_gold"
                 android:stateListAnimator="@null"
                 android:text="@string/preview_button"
                 android:textAllCaps="false"
-                android:textColor="@color/accent"
+                android:textColor="@color/accent_light"
                 android:textSize="16sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -382,7 +391,9 @@
                 <Switch
                     android:id="@+id/swSkipBluetooth"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" />
+                    android:layout_height="wrap_content"
+                    android:thumb="@drawable/sw_thumb"
+                    android:track="@drawable/sw_track" />
             </LinearLayout>
 
             <LinearLayout
@@ -403,7 +414,9 @@
                 <Switch
                     android:id="@+id/swSkipCar"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" />
+                    android:layout_height="wrap_content"
+                    android:thumb="@drawable/sw_thumb"
+                    android:track="@drawable/sw_track" />
             </LinearLayout>
 
             <LinearLayout
@@ -424,7 +437,9 @@
                 <Switch
                     android:id="@+id/swSkipLocked"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" />
+                    android:layout_height="wrap_content"
+                    android:thumb="@drawable/sw_thumb"
+                    android:track="@drawable/sw_track" />
             </LinearLayout>
         </LinearLayout>
 
@@ -471,14 +486,14 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:text="@string/count_zero"
-                        android:textColor="@color/text_primary"
-                        android:textSize="26sp"
+                        android:textColor="@color/accent_light"
+                        android:textSize="34sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
                 <View
                     android:layout_width="1dp"
-                    android:layout_height="48dp"
+                    android:layout_height="60dp"
                     android:layout_marginLeft="16dp"
                     android:layout_marginRight="16dp"
                     android:background="@color/divider" />
@@ -502,8 +517,8 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:text="@string/count_zero"
-                        android:textColor="@color/text_primary"
-                        android:textSize="26sp"
+                        android:textColor="@color/accent_light"
+                        android:textSize="34sp"
                         android:textStyle="bold" />
                 </LinearLayout>
             </LinearLayout>

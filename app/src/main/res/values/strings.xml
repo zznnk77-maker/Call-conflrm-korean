@@ -45,6 +45,7 @@
     <string name="status_bluetooth_basic">기본 허용</string>
 
     <string name="confirm_title">전화 걸까요?</string>
+    <string name="confirm_badge">발신 확인</string>
     <string name="confirm_countdown">%1$d초 안에 확인하지 않으면 자동으로 취소돼요</string>
     <string name="btn_cancel">취소</string>
     <string name="btn_call">전화 걸기</string>
