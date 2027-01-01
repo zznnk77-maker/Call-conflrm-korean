@@ -41,7 +41,7 @@ class AppPrefs(context: Context) {
             sp.edit().putString(KEY_BLUETOOTH_MODE, value).apply()
         }
 
-    /** 선택한 블루투스 기기 집합. 항목 형식은 "MAC|기기이름" */
+    /** 선택한 블루투스 기기 집합. 항목 형식은 "MAC|기기이름", 이름만 직접 입력한 항목은 "|기기이름" (v1.5) */
     var selectedBluetoothDevices: Set<String>
         get() = sp.getStringSet(KEY_SELECTED_BLUETOOTH, emptySet())?.toSet() ?: emptySet()
         set(value) {

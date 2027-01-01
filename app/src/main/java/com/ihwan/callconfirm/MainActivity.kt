@@ -10,9 +10,13 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.view.Gravity
 import android.view.View
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.CheckBox
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.RadioGroup
@@ -50,6 +54,9 @@ class MainActivity : Activity() {
     private lateinit var btnBtPermission: Button
     private lateinit var tvBtEmpty: TextView
     private lateinit var layoutBtDevices: LinearLayout
+    private lateinit var layoutBtCustomDevices: LinearLayout
+    private lateinit var etBtNameInput: EditText
+    private lateinit var btnBtAddName: Button
     private lateinit var tvBtSelectedSummary: TextView
     private var updatingBtUi = false
     private lateinit var tvTodayCount: TextView
@@ -86,6 +93,9 @@ class MainActivity : Activity() {
         btnBtPermission = findViewById(R.id.btnBtPermission)
         tvBtEmpty = findViewById(R.id.tvBtEmpty)
         layoutBtDevices = findViewById(R.id.layoutBtDevices)
+        layoutBtCustomDevices = findViewById(R.id.layoutBtCustomDevices)
+        etBtNameInput = findViewById(R.id.etBtNameInput)
+        btnBtAddName = findViewById(R.id.btnBtAddName)
         tvBtSelectedSummary = findViewById(R.id.tvBtSelectedSummary)
         tvTodayCount = findViewById(R.id.tvTodayCount)
         tvTotalCount = findViewById(R.id.tvTotalCount)
@@ -111,6 +121,17 @@ class MainActivity : Activity() {
         }
 
         btnBtPermission.setOnClickListener { requestBluetoothPermission() }
+
+        // v1.5: 블루투스 기기 이름을 직접 입력해 추가 (페어링 전·권한 없음·블루투스 꺼짐 상태에서도 동작)
+        btnBtAddName.setOnClickListener { addCustomBluetoothName() }
+        etBtNameInput.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                addCustomBluetoothName()
+                true
+            } else {
+                false
+            }
+        }
 
         rgMode.setOnCheckedChangeListener { _, checkedId ->
             prefs.confirmMode = if (checkedId == R.id.rbSlider) AppPrefs.MODE_SLIDER else AppPrefs.MODE_BUTTONS
@@ -252,7 +273,7 @@ class MainActivity : Activity() {
         requestPermissions(arrayOf(Manifest.permission.READ_CONTACTS), REQ_CONTACTS)
     }
 
-    // ---- 블루투스 예외 기기 선택 (v1.4) ----
+    // ---- 블루투스 예외 기기 선택 (v1.4 → v1.5 이름 직접 입력) ----
 
     private fun updateBluetoothOptionsUi() {
         if (updatingBtUi) return
@@ -268,24 +289,24 @@ class MainActivity : Activity() {
         layoutBtSelected.visibility = if (selectedMode) View.VISIBLE else View.GONE
         if (!selectedMode) return
 
-        if (!ConnectionState.hasBluetoothConnectPermission(this)) {
-            tvBtGuide.visibility = View.VISIBLE
-            btnBtPermission.visibility = View.VISIBLE
-            tvBtEmpty.visibility = View.GONE
-            layoutBtDevices.visibility = View.GONE
-            tvBtSelectedSummary.visibility = View.GONE
-            return
-        }
-
-        tvBtGuide.visibility = View.GONE
-        btnBtPermission.visibility = View.GONE
+        val hasPermission = ConnectionState.hasBluetoothConnectPermission(this)
+        tvBtGuide.visibility = if (hasPermission) View.GONE else View.VISIBLE
+        btnBtPermission.visibility = if (hasPermission) View.GONE else View.VISIBLE
         tvBtSelectedSummary.visibility = View.VISIBLE
         buildBluetoothDeviceList()
         updateBtSelectedSummary()
     }
 
     private fun buildBluetoothDeviceList() {
+        val selected = prefs.selectedBluetoothDevices
+        buildCustomBluetoothList(selected)
+
         layoutBtDevices.removeAllViews()
+        if (!ConnectionState.hasBluetoothConnectPermission(this)) {
+            tvBtEmpty.visibility = View.GONE
+            layoutBtDevices.visibility = View.GONE
+            return
+        }
         val devices = ConnectionState.bondedDevices(this)
         if (devices.isEmpty()) {
             tvBtEmpty.visibility = View.VISIBLE
@@ -294,7 +315,6 @@ class MainActivity : Activity() {
         }
         tvBtEmpty.visibility = View.GONE
         layoutBtDevices.visibility = View.VISIBLE
-        val selected = prefs.selectedBluetoothDevices
         val connected = ConnectionState.connectedBluetoothDevices(this)
         val pad = (8 * resources.displayMetrics.density).toInt()
         for (dev in devices) {
@@ -322,6 +342,105 @@ class MainActivity : Activity() {
                 onBluetoothDeviceToggled(key, checked)
             }
             layoutBtDevices.addView(cb)
+        }
+    }
+
+    /** v1.5: MAC 없이 이름만 직접 입력해 둔 항목 목록 ("|PALISADE") */
+    private fun buildCustomBluetoothList(selected: Set<String>) {
+        layoutBtCustomDevices.removeAllViews()
+        val custom = selected
+            .map { ConnectionState.parseDeviceKey(it) }
+            .filter { it.address.isBlank() && it.name.isNotBlank() }
+            .distinctBy { it.name.lowercase() }
+            .sortedBy { it.name.lowercase() }
+        if (custom.isEmpty()) {
+            layoutBtCustomDevices.visibility = View.GONE
+            return
+        }
+        layoutBtCustomDevices.visibility = View.VISIBLE
+        val pad = (8 * resources.displayMetrics.density).toInt()
+        for (dev in custom) {
+            val name = dev.name.trim()
+            val key = ConnectionState.deviceKey("", name)
+            val row = LinearLayout(this)
+            row.orientation = LinearLayout.HORIZONTAL
+            row.gravity = Gravity.CENTER_VERTICAL
+
+            val cb = CheckBox(this)
+            cb.text = "$name  ·  ${getString(R.string.bt_direct_input_badge)}"
+            cb.textSize = 15f
+            cb.setTextColor(getColor(R.color.text_primary))
+            cb.buttonTintList = ColorStateList.valueOf(getColor(R.color.accent))
+            cb.setPadding(pad, pad, pad, pad)
+            cb.isChecked = true
+            cb.setOnCheckedChangeListener { _, checked ->
+                if (!checked) removeCustomBluetoothName(name, key)
+            }
+            row.addView(cb, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+
+            val btnRemove = TextView(this)
+            btnRemove.text = "×"
+            btnRemove.textSize = 22f
+            btnRemove.setTextColor(getColor(R.color.text_secondary))
+            btnRemove.gravity = Gravity.CENTER
+            btnRemove.contentDescription = getString(R.string.bt_remove_desc, name)
+            btnRemove.setPadding(pad * 2, pad, pad * 2, pad)
+            btnRemove.setOnClickListener { removeCustomBluetoothName(name, key) }
+            row.addView(btnRemove)
+
+            layoutBtCustomDevices.addView(
+                row,
+                LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+            )
+        }
+    }
+
+    /** v1.5: 입력칸에 적은 이름을 "|이름" 키로 저장 */
+    private fun addCustomBluetoothName() {
+        val raw = etBtNameInput.text?.toString()?.trim().orEmpty()
+        if (raw.isEmpty()) {
+            Toast.makeText(this, R.string.toast_bt_name_empty, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val name = raw.replace(Regex("\\s+"), " ").take(40)
+        val current = prefs.selectedBluetoothDevices
+        val duplicate = current.any { key ->
+            val d = ConnectionState.parseDeviceKey(key)
+            d.address.isBlank() && d.name.trim().equals(name, ignoreCase = true)
+        }
+        if (duplicate) {
+            Toast.makeText(this, R.string.toast_bt_name_duplicate, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val key = ConnectionState.deviceKey("", name)
+        prefs.selectedBluetoothDevices = current + key
+        etBtNameInput.setText("")
+        hideKeyboard()
+        Toast.makeText(this, getString(R.string.toast_bt_name_added, name), Toast.LENGTH_SHORT).show()
+        buildBluetoothDeviceList()
+        updateBtSelectedSummary()
+    }
+
+    /** v1.5: 직접 입력한 이름을 선택 목록에서 뺀다 */
+    private fun removeCustomBluetoothName(name: String, key: String) {
+        val next = prefs.selectedBluetoothDevices.toMutableSet()
+        next.remove(key)
+        next.removeAll { k ->
+            val d = ConnectionState.parseDeviceKey(k)
+            d.address.isBlank() && d.name.trim().equals(name, ignoreCase = true)
+        }
+        prefs.selectedBluetoothDevices = next
+        Toast.makeText(this, getString(R.string.toast_bt_name_removed, name), Toast.LENGTH_SHORT).show()
+        buildBluetoothDeviceList()
+        updateBtSelectedSummary()
+    }
+
+    private fun hideKeyboard() {
+        try {
+            etBtNameInput.clearFocus()
+            val imm = getSystemService(InputMethodManager::class.java)
+            imm?.hideSoftInputFromWindow(etBtNameInput.windowToken, 0)
+        } catch (_: Throwable) {
         }
     }
 

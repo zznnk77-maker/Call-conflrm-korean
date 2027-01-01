@@ -139,7 +139,7 @@ object ConnectionState {
         }
     }
 
-    /** 선택 목록에 저장하는 키: "MAC|기기이름" */
+    /** 선택 목록에 저장하는 키: "MAC|기기이름" (이름만 직접 입력하면 MAC이 비어 "|기기이름") */
     fun deviceKey(address: String, name: String): String {
         return "${address.trim().uppercase(Locale.ROOT)}|${name.trim()}"
     }
@@ -154,7 +154,12 @@ object ConnectionState {
         }
     }
 
-    /** 선택한 기기와 현재 연결된 기기를 대조해 일치하는 기기를 찾는다. */
+    /**
+     * 선택한 기기와 현재 연결된 기기를 대조해 일치하는 기기를 찾는다.
+     * - MAC이 있는 항목("AA:BB:..|이름"): 주소 우선, 이름은 정확히 같을 때만 보조 매칭 (v1.4와 동일)
+     * - MAC 없이 이름만 직접 입력한 항목("|PALISADE"): 대소문자 무시 부분 일치(contains),
+     *   오디오 장치 productName·ACL 캐시 이름·주소로 찾은 페어링 기기 이름까지 본다 (v1.5)
+     */
     private fun findConnectedSelectedDevice(
         context: Context,
         selectedDevices: Set<String>
@@ -162,25 +167,66 @@ object ConnectionState {
         if (selectedDevices.isEmpty()) return null
         val connected = connectedBluetoothDevices(context)
         if (connected.isEmpty()) return null
+
+        // 연결 기기 이름이 비어 있거나 오디오 장치 이름이 다를 때를 대비해 주소로 페어링 기기 이름을 보완
+        val bondedNamesByAddress: Map<String, String> by lazy {
+            val map = HashMap<String, String>()
+            for (bonded in bondedDevices(context)) {
+                if (isUsableAddress(bonded.address) && bonded.name.isNotBlank()) {
+                    map[bonded.address.trim().uppercase(Locale.ROOT)] = bonded.name.trim()
+                }
+            }
+            map
+        }
+        // ACL 브로드캐스트로 캐싱해 둔 연결 기기 이름 (오디오 장치 이름이 다를 때도 부분 매칭에 쓰기 위함)
+        val cachedNames: List<String> = readCachedConnected(context)
+            .map { it.name.trim() }
+            .filter { it.isNotEmpty() }
+
         for (key in selectedDevices) {
             val target = parseDeviceKey(key)
-            val targetAddr = target.address
-            val targetName = target.name
+            val targetAddr = target.address.trim()
+            val targetName = target.name.trim()
             if (targetAddr.isBlank() && targetName.isBlank()) continue
+            val nameOnlyTarget = !isUsableAddress(targetAddr)
             for (dev in connected) {
-                if (isUsableAddress(targetAddr) && isUsableAddress(dev.address) &&
+                if (!nameOnlyTarget && isUsableAddress(dev.address) &&
                     targetAddr.equals(dev.address, ignoreCase = true)
                 ) {
                     return dev
                 }
-                if (targetName.isNotBlank() && dev.name.isNotBlank() &&
-                    targetName.equals(dev.name, ignoreCase = true)
+                if (targetName.isBlank()) continue
+                if (nameOnlyTarget) {
+                    for (candidate in deviceNameCandidates(dev, bondedNamesByAddress)) {
+                        if (candidate.contains(targetName, ignoreCase = true)) {
+                            return dev
+                        }
+                    }
+                    if (cachedNames.any { it.contains(targetName, ignoreCase = true) }) {
+                        return dev
+                    }
+                } else if (dev.name.isNotBlank() &&
+                    targetName.equals(dev.name.trim(), ignoreCase = true)
                 ) {
                     return dev
                 }
             }
         }
         return null
+    }
+
+    /** 비교에 쓸 기기 이름 후보: 연결 기기 자체 이름 + 같은 주소의 페어링 기기 이름 */
+    private fun deviceNameCandidates(dev: BtDevice, bondedNamesByAddress: Map<String, String>): List<String> {
+        val out = ArrayList<String>(2)
+        val name = dev.name.trim()
+        if (name.isNotEmpty()) out.add(name)
+        if (isUsableAddress(dev.address)) {
+            val bonded = bondedNamesByAddress[dev.address.trim().uppercase(Locale.ROOT)]
+            if (bonded != null && bonded.isNotBlank() && !bonded.equals(name, ignoreCase = true)) {
+                out.add(bonded)
+            }
+        }
+        return out
     }
 
     private fun bluetoothAudioDevices(context: Context): List<BtDevice> {
