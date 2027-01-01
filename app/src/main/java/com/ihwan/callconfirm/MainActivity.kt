@@ -5,12 +5,15 @@ import android.app.Activity
 import android.app.role.RoleManager
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
 import android.widget.Button
+import android.widget.CheckBox
+import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.Switch
@@ -38,6 +41,17 @@ class MainActivity : Activity() {
     private lateinit var swSkipBluetooth: Switch
     private lateinit var swSkipCar: Switch
     private lateinit var swSkipLocked: Switch
+    private lateinit var layoutBluetoothOptions: View
+    private lateinit var rgBluetoothMode: RadioGroup
+    private lateinit var rbBtAll: RadioButton
+    private lateinit var rbBtSelected: RadioButton
+    private lateinit var layoutBtSelected: View
+    private lateinit var tvBtGuide: TextView
+    private lateinit var btnBtPermission: Button
+    private lateinit var tvBtEmpty: TextView
+    private lateinit var layoutBtDevices: LinearLayout
+    private lateinit var tvBtSelectedSummary: TextView
+    private var updatingBtUi = false
     private lateinit var tvTodayCount: TextView
     private lateinit var tvTotalCount: TextView
     private lateinit var tvLastEvent: TextView
@@ -63,14 +77,40 @@ class MainActivity : Activity() {
         swSkipBluetooth = findViewById(R.id.swSkipBluetooth)
         swSkipCar = findViewById(R.id.swSkipCar)
         swSkipLocked = findViewById(R.id.swSkipLocked)
+        layoutBluetoothOptions = findViewById(R.id.layoutBluetoothOptions)
+        rgBluetoothMode = findViewById(R.id.rgBluetoothMode)
+        rbBtAll = findViewById(R.id.rbBtAll)
+        rbBtSelected = findViewById(R.id.rbBtSelected)
+        layoutBtSelected = findViewById(R.id.layoutBtSelected)
+        tvBtGuide = findViewById(R.id.tvBtGuide)
+        btnBtPermission = findViewById(R.id.btnBtPermission)
+        tvBtEmpty = findViewById(R.id.tvBtEmpty)
+        layoutBtDevices = findViewById(R.id.layoutBtDevices)
+        tvBtSelectedSummary = findViewById(R.id.tvBtSelectedSummary)
         tvTodayCount = findViewById(R.id.tvTodayCount)
         tvTotalCount = findViewById(R.id.tvTotalCount)
         tvLastEvent = findViewById(R.id.tvLastEvent)
 
         swEnabled.setOnCheckedChangeListener { _, isChecked -> prefs.enabled = isChecked }
-        swSkipBluetooth.setOnCheckedChangeListener { _, isChecked -> prefs.skipBluetooth = isChecked }
+        swSkipBluetooth.setOnCheckedChangeListener { _, isChecked ->
+            if (updatingBtUi) return@setOnCheckedChangeListener
+            prefs.skipBluetooth = isChecked
+            updateBluetoothOptionsUi()
+        }
         swSkipCar.setOnCheckedChangeListener { _, isChecked -> prefs.skipCar = isChecked }
         swSkipLocked.setOnCheckedChangeListener { _, isChecked -> prefs.skipLocked = isChecked }
+
+        rgBluetoothMode.setOnCheckedChangeListener { _, checkedId ->
+            if (updatingBtUi) return@setOnCheckedChangeListener
+            prefs.bluetoothSkipMode = if (checkedId == R.id.rbBtSelected) {
+                AppPrefs.BT_MODE_SELECTED
+            } else {
+                AppPrefs.BT_MODE_ALL
+            }
+            updateBluetoothOptionsUi()
+        }
+
+        btnBtPermission.setOnClickListener { requestBluetoothPermission() }
 
         rgMode.setOnCheckedChangeListener { _, checkedId ->
             prefs.confirmMode = if (checkedId == R.id.rbSlider) AppPrefs.MODE_SLIDER else AppPrefs.MODE_BUTTONS
@@ -93,6 +133,7 @@ class MainActivity : Activity() {
     }
 
     private fun refreshUi() {
+        updatingBtUi = true
         swEnabled.isChecked = prefs.enabled
         swSkipBluetooth.isChecked = prefs.skipBluetooth
         swSkipCar.isChecked = prefs.skipCar
@@ -103,11 +144,18 @@ class MainActivity : Activity() {
         } else {
             rbButtons.isChecked = true
         }
+        if (prefs.bluetoothSkipMode == AppPrefs.BT_MODE_SELECTED) {
+            rbBtSelected.isChecked = true
+        } else {
+            rbBtAll.isChecked = true
+        }
+        updatingBtUi = false
 
         updateRoleStatus()
         updateOverlayStatus()
         updateContactsStatus()
         updateBluetoothStatus()
+        updateBluetoothOptionsUi()
 
         tvTodayCount.text = getString(R.string.count_format, prefs.todayCount)
         tvTotalCount.text = getString(R.string.count_format, prefs.totalCount)
@@ -202,6 +250,95 @@ class MainActivity : Activity() {
             return
         }
         requestPermissions(arrayOf(Manifest.permission.READ_CONTACTS), REQ_CONTACTS)
+    }
+
+    // ---- 블루투스 예외 기기 선택 (v1.4) ----
+
+    private fun updateBluetoothOptionsUi() {
+        if (updatingBtUi) return
+        val masterOn = prefs.skipBluetooth
+        layoutBluetoothOptions.visibility = if (masterOn) View.VISIBLE else View.GONE
+        if (!masterOn) return
+
+        val selectedMode = prefs.bluetoothSkipMode == AppPrefs.BT_MODE_SELECTED
+        updatingBtUi = true
+        if (selectedMode) rbBtSelected.isChecked = true else rbBtAll.isChecked = true
+        updatingBtUi = false
+
+        layoutBtSelected.visibility = if (selectedMode) View.VISIBLE else View.GONE
+        if (!selectedMode) return
+
+        if (!ConnectionState.hasBluetoothConnectPermission(this)) {
+            tvBtGuide.visibility = View.VISIBLE
+            btnBtPermission.visibility = View.VISIBLE
+            tvBtEmpty.visibility = View.GONE
+            layoutBtDevices.visibility = View.GONE
+            tvBtSelectedSummary.visibility = View.GONE
+            return
+        }
+
+        tvBtGuide.visibility = View.GONE
+        btnBtPermission.visibility = View.GONE
+        tvBtSelectedSummary.visibility = View.VISIBLE
+        buildBluetoothDeviceList()
+        updateBtSelectedSummary()
+    }
+
+    private fun buildBluetoothDeviceList() {
+        layoutBtDevices.removeAllViews()
+        val devices = ConnectionState.bondedDevices(this)
+        if (devices.isEmpty()) {
+            tvBtEmpty.visibility = View.VISIBLE
+            layoutBtDevices.visibility = View.GONE
+            return
+        }
+        tvBtEmpty.visibility = View.GONE
+        layoutBtDevices.visibility = View.VISIBLE
+        val selected = prefs.selectedBluetoothDevices
+        val connected = ConnectionState.connectedBluetoothDevices(this)
+        val pad = (8 * resources.displayMetrics.density).toInt()
+        for (dev in devices) {
+            val key = ConnectionState.deviceKey(dev.address, dev.name)
+            val isConnected = connected.any { c ->
+                (dev.address.isNotBlank() && c.address.isNotBlank() &&
+                    dev.address.equals(c.address, ignoreCase = true)) ||
+                    (dev.name.isNotBlank() && c.name.isNotBlank() &&
+                        dev.name.equals(c.name, ignoreCase = true))
+            }
+            val cb = CheckBox(this)
+            val secondLine = if (isConnected) {
+                "${dev.address}  ·  ${getString(R.string.bt_connected_now)}"
+            } else {
+                dev.address
+            }
+            cb.text = if (dev.address.isBlank()) dev.label else "${dev.label}\n$secondLine"
+            cb.textSize = 15f
+            cb.setTextColor(getColor(R.color.text_primary))
+            cb.buttonTintList = ColorStateList.valueOf(getColor(R.color.accent))
+            cb.setLineSpacing(0f, 1.15f)
+            cb.setPadding(pad, pad, pad, pad)
+            cb.isChecked = selected.contains(key)
+            cb.setOnCheckedChangeListener { _, checked ->
+                onBluetoothDeviceToggled(key, checked)
+            }
+            layoutBtDevices.addView(cb)
+        }
+    }
+
+    private fun onBluetoothDeviceToggled(key: String, checked: Boolean) {
+        val next = prefs.selectedBluetoothDevices.toMutableSet()
+        if (checked) next.add(key) else next.remove(key)
+        prefs.selectedBluetoothDevices = next
+        updateBtSelectedSummary()
+    }
+
+    private fun updateBtSelectedSummary() {
+        val count = prefs.selectedBluetoothDevices.size
+        tvBtSelectedSummary.text = if (count > 0) {
+            getString(R.string.bt_selected_summary, count)
+        } else {
+            getString(R.string.bt_selected_summary_none)
+        }
     }
 
     // ---- 블루투스 권한 ----

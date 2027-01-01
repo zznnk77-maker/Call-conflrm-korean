@@ -66,4 +66,19 @@
     <string name="toast_contacts_already">이미 연락처 권한이 허용되어 있어요</string>
     <string name="toast_bluetooth_already">이미 블루투스 권한이 허용되어 있어요</string>
     <string name="toast_bluetooth_no_need">이 안드로이드 버전에서는 추가 허용이 필요 없어요</string>
+    <!-- v1.4 iOS style popup -->
+    <string name="ios_btn_cancel">취소</string>
+    <string name="ios_btn_call">통화</string>
+
+    <!-- v1.4 블루투스 예외 기기 설정 -->
+    <string name="bt_mode_all">모든 블루투스 기기</string>
+    <string name="bt_mode_selected">선택한 기기만</string>
+    <string name="bt_permission_guide">선택한 기기를 고르려면 블루투스 권한이 필요해요.</string>
+    <string name="bt_permission_button">블루투스 권한 허용</string>
+    <string name="bt_empty">페어링된 블루투스 기기가 없어요.
+먼저 폰 설정에서 기기를 페어링해 주세요.</string>
+    <string name="bt_selected_summary">선택한 기기 %1$d개 · 연결되면 확인창 없이 바로 걸어요</string>
+    <string name="bt_selected_summary_none">선택한 기기 0개 · 기기를 고르면 그 기기에 연결됐을 때만 건너뛰어요</string>
+    <string name="bt_device_connected">연결됨</string>
+    <string name="bt_connected_now">지금 연결됨</string>
 </resources>

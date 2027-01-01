@@ -34,6 +34,53 @@ class AppPrefs(context: Context) {
             sp.edit().putBoolean(KEY_SKIP_BLUETOOTH, value).apply()
         }
 
+    /** 블루투스 건너뛰기 방식: BT_MODE_ALL(모든 기기) 또는 BT_MODE_SELECTED(선택한 기기만) */
+    var bluetoothSkipMode: String
+        get() = sp.getString(KEY_BLUETOOTH_MODE, BT_MODE_ALL) ?: BT_MODE_ALL
+        set(value) {
+            sp.edit().putString(KEY_BLUETOOTH_MODE, value).apply()
+        }
+
+    /** 선택한 블루투스 기기 집합. 항목 형식은 "MAC|기기이름" */
+    var selectedBluetoothDevices: Set<String>
+        get() = sp.getStringSet(KEY_SELECTED_BLUETOOTH, emptySet())?.toSet() ?: emptySet()
+        set(value) {
+            sp.edit().putStringSet(KEY_SELECTED_BLUETOOTH, value).apply()
+        }
+
+    /**
+     * 블루투스 연결 브로드캐스트(ACL_CONNECTED/DISCONNECTED)로 캐싱한 현재 연결 기기 목록.
+     * 항목 형식은 "MAC|기기이름|연결시각(ms)".
+     */
+    fun connectedBluetoothCache(): Set<String> =
+        sp.getStringSet(KEY_BT_CONNECTED_CACHE, emptySet())?.toSet() ?: emptySet()
+
+    fun addConnectedBluetooth(address: String, name: String) {
+        val addr = address.trim().uppercase(Locale.ROOT)
+        if (addr.isEmpty()) return
+        val now = System.currentTimeMillis()
+        val next = connectedBluetoothCache()
+            .filter { !entryAddress(it).equals(addr, ignoreCase = true) }
+            .toMutableSet()
+        next.add("$addr|${name.trim()}|$now")
+        sp.edit().putStringSet(KEY_BT_CONNECTED_CACHE, next).apply()
+    }
+
+    fun removeConnectedBluetooth(address: String) {
+        val addr = address.trim().uppercase(Locale.ROOT)
+        if (addr.isEmpty()) return
+        val next = connectedBluetoothCache()
+            .filter { !entryAddress(it).equals(addr, ignoreCase = true) }
+            .toSet()
+        sp.edit().putStringSet(KEY_BT_CONNECTED_CACHE, next).apply()
+    }
+
+    fun clearConnectedBluetooth() {
+        sp.edit().putStringSet(KEY_BT_CONNECTED_CACHE, emptySet()).apply()
+    }
+
+    private fun entryAddress(entry: String): String = entry.substringBefore('|')
+
     /** 안드로이드 오토(차량 모드) 연결 시 자동 건너뛰기 */
     var skipCar: Boolean
         get() = sp.getBoolean(KEY_SKIP_CAR, true)
@@ -102,10 +149,15 @@ class AppPrefs(context: Context) {
         const val PREFS_NAME = "call_confirm_prefs"
         const val MODE_BUTTONS = "buttons"
         const val MODE_SLIDER = "slider"
+        const val BT_MODE_ALL = "all"
+        const val BT_MODE_SELECTED = "selected"
 
         private const val KEY_ENABLED = "enabled"
         private const val KEY_MODE = "confirm_mode"
         private const val KEY_SKIP_BLUETOOTH = "skip_bluetooth"
+        private const val KEY_BLUETOOTH_MODE = "bluetooth_skip_mode"
+        private const val KEY_SELECTED_BLUETOOTH = "selected_bluetooth_devices"
+        private const val KEY_BT_CONNECTED_CACHE = "bt_connected_cache"
         private const val KEY_SKIP_CAR = "skip_car"
         private const val KEY_SKIP_LOCKED = "skip_locked"
         private const val KEY_TODAY_DATE = "today_date"

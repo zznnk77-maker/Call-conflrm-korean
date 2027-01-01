@@ -41,6 +41,18 @@
             android:theme="@style/Theme.CallConfirm.Translucent"
             android:turnScreenOn="true" />
 
+        <!-- v1.4: 블루투스 연결/해제 이벤트를 받아 연결된 기기 주소를 캐시합니다.
+             CallRedirectionService 는 응답 시간이 짧아 브로드캐스트 캐시로 즉시 판별합니다. -->
+        <receiver
+            android:name=".BluetoothConnectionReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.bluetooth.device.action.ACL_CONNECTED" />
+                <action android:name="android.bluetooth.device.action.ACL_DISCONNECTED" />
+                <action android:name="android.bluetooth.adapter.action.STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
         <service
             android:name=".CallRedirectionServiceImpl"
             android:exported="true"

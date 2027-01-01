@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- v1.4 iOS 스타일 발신 확인 팝업: 어두운 스크림 + 반투명 글래스 플로팅 시트 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -7,105 +8,170 @@
     android:focusable="true">
 
     <LinearLayout
+        android:id="@+id/cardRoot"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
         android:layout_marginLeft="20dp"
         android:layout_marginRight="20dp"
-        android:background="@drawable/bg_dialog"
-        android:elevation="16dp"
+        android:background="@drawable/bg_ios_sheet"
+        android:elevation="20dp"
+        android:gravity="center_horizontal"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:paddingLeft="24dp"
+        android:paddingTop="30dp"
+        android:paddingRight="24dp"
+        android:paddingBottom="26dp">
 
-        <!-- 미니 골드 배지 -->
+        <!-- 원형 이니셜 아바타 -->
+        <TextView
+            android:id="@+id/tvAvatar"
+            android:layout_width="68dp"
+            android:layout_height="68dp"
+            android:background="@drawable/bg_avatar"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:textColor="@color/ios_label"
+            android:textSize="27sp"
+            android:textStyle="bold" />
+
+        <!-- 작은 라벨 -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_badge_gold"
-            android:letterSpacing="0.12"
-            android:paddingLeft="12dp"
-            android:paddingTop="4dp"
-            android:paddingRight="12dp"
-            android:paddingBottom="4dp"
+            android:layout_marginTop="16dp"
+            android:letterSpacing="0.1"
             android:text="@string/confirm_badge"
-            android:textColor="@color/accent"
-            android:textSize="11sp"
+            android:textColor="@color/ios_tertiary"
+            android:textSize="12sp"
             android:textStyle="bold" />
 
+        <!-- 크고 또렷한 이름 -->
         <TextView
             android:id="@+id/tvName"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:textColor="@color/ivory"
-            android:textSize="22sp"
+            android:layout_marginTop="6dp"
+            android:gravity="center"
+            android:maxLines="2"
+            android:textColor="@color/ios_primary"
+            android:textSize="25sp"
             android:textStyle="bold" />
 
+        <!-- 단정한 전화번호 -->
         <TextView
             android:id="@+id/tvNumber"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:textColor="@color/ivory"
-            android:textSize="32sp"
-            android:textStyle="bold" />
+            android:layout_marginTop="5dp"
+            android:gravity="center"
+            android:textColor="@color/ios_secondary"
+            android:textSize="15sp" />
 
-        <TextView
-            android:id="@+id/tvCountdown"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:textColor="@color/text_secondary"
-            android:textSize="13sp" />
-
-        <ProgressBar
-            android:id="@+id/pbCountdown"
-            style="?android:attr/progressBarStyleHorizontal"
+        <!-- 카운트다운 -->
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="6dp"
-            android:layout_marginTop="10dp"
-            android:max="1000"
-            android:progress="1000"
-            android:progressDrawable="@drawable/progress_gold" />
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
 
+            <TextView
+                android:id="@+id/tvCountdown"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:textColor="@color/ios_tertiary"
+                android:textSize="12sp" />
+
+            <ProgressBar
+                android:id="@+id/pbCountdown"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="4dp"
+                android:layout_marginTop="9dp"
+                android:max="1000"
+                android:progress="1000"
+                android:progressDrawable="@drawable/progress_ios" />
+        </LinearLayout>
+
+        <!-- iOS 스타일 원형 버튼 2개 -->
         <LinearLayout
             android:id="@+id/layoutButtons"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
+            android:gravity="center_horizontal"
             android:orientation="horizontal">
 
-            <Button
-                android:id="@+id/btnCancel"
+            <LinearLayout
                 android:layout_width="0dp"
-                android:layout_height="56dp"
+                android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:background="@drawable/bg_button_secondary"
-                android:stateListAnimator="@null"
-                android:text="@string/btn_cancel"
-                android:textAllCaps="false"
-                android:textColor="@color/button_secondary_text"
-                android:textSize="17sp"
-                android:textStyle="bold" />
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
 
-            <Space
-                android:layout_width="12dp"
-                android:layout_height="1dp" />
+                <FrameLayout
+                    android:id="@+id/btnCancel"
+                    android:layout_width="72dp"
+                    android:layout_height="72dp"
+                    android:background="@drawable/bg_ios_circle_red"
+                    android:clickable="true"
+                    android:focusable="true">
 
-            <Button
-                android:id="@+id/btnCall"
+                    <ImageView
+                        android:layout_width="30dp"
+                        android:layout_height="30dp"
+                        android:layout_gravity="center"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_close_ios" />
+                </FrameLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="9dp"
+                    android:gravity="center"
+                    android:text="@string/ios_btn_cancel"
+                    android:textColor="@color/ios_label"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <LinearLayout
                 android:layout_width="0dp"
-                android:layout_height="56dp"
+                android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:background="@drawable/bg_button_primary"
-                android:stateListAnimator="@null"
-                android:text="@string/btn_call"
-                android:textAllCaps="false"
-                android:textColor="@color/on_accent"
-                android:textSize="17sp"
-                android:textStyle="bold" />
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <FrameLayout
+                    android:id="@+id/btnCall"
+                    android:layout_width="72dp"
+                    android:layout_height="72dp"
+                    android:background="@drawable/bg_ios_circle_green"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <ImageView
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:layout_gravity="center"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_call_ios" />
+                </FrameLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="9dp"
+                    android:gravity="center"
+                    android:text="@string/ios_btn_call"
+                    android:textColor="@color/ios_label"
+                    android:textSize="14sp" />
+            </LinearLayout>
         </LinearLayout>
 
+        <!-- 밀어서 걸기 모드 -->
         <LinearLayout
             android:id="@+id/layoutSlider"
             android:layout_width="match_parent"

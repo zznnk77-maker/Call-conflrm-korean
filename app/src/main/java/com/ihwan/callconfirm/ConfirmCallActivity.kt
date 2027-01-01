@@ -8,7 +8,6 @@ import android.os.Handler
 import android.os.Looper
 import android.view.View
 import android.view.WindowManager
-import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
@@ -26,8 +25,8 @@ class ConfirmCallActivity : Activity() {
     private lateinit var pbCountdown: ProgressBar
     private lateinit var layoutButtons: LinearLayout
     private lateinit var layoutSlider: LinearLayout
-    private lateinit var btnCancel: Button
-    private lateinit var btnCall: Button
+    private lateinit var btnCancel: View
+    private lateinit var btnCall: View
     private lateinit var slideToCall: SlideToCallView
 
     private val handler = Handler(Looper.getMainLooper())
@@ -100,6 +99,8 @@ class ConfirmCallActivity : Activity() {
             tvName.visibility = View.GONE
         }
         tvNumber.text = if (formatted.isNotBlank()) formatted else number
+        val cardRoot = findViewById<View>(R.id.cardRoot)
+        ConfirmPopupUi.setAvatar(cardRoot, name, number)
 
         val useSlider = mode == AppPrefs.MODE_SLIDER
         layoutButtons.visibility = if (useSlider) View.GONE else View.VISIBLE
@@ -112,6 +113,7 @@ class ConfirmCallActivity : Activity() {
         pbCountdown.max = 1000
         pbCountdown.progress = 1000
         tvCountdown.text = getString(R.string.confirm_countdown, 5)
+        ConfirmPopupUi.animateIn(cardRoot)
     }
 
     override fun onStart() {

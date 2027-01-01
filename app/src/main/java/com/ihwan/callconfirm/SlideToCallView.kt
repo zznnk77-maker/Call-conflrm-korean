@@ -29,7 +29,7 @@ class SlideToCallView @JvmOverloads constructor(
     private val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = context.resources.displayMetrics.density * 1.2f
-        color = context.getColor(R.color.dialog_stroke)
+        color = context.getColor(R.color.slider_border)
     }
     private val thumbPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = context.getColor(R.color.slider_thumb)
@@ -37,7 +37,7 @@ class SlideToCallView @JvmOverloads constructor(
     private val thumbRingPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = context.resources.displayMetrics.density * 1f
-        color = context.getColor(R.color.accent_light)
+        color = context.getColor(R.color.slider_thumb_ring)
     }
     private val arrowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = context.getColor(R.color.on_accent)
@@ -46,7 +46,7 @@ class SlideToCallView @JvmOverloads constructor(
         isFakeBoldText = true
     }
     private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = context.getColor(R.color.text_secondary)
+        color = context.getColor(R.color.ios_secondary)
         textAlign = Paint.Align.CENTER
         textSize = resources.getDimension(R.dimen.slider_label_size)
         isFakeBoldText = true

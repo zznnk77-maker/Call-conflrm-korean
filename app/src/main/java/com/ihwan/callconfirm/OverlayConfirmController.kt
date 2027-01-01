@@ -10,7 +10,6 @@ import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.WindowManager
-import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
@@ -40,14 +39,15 @@ class OverlayConfirmController(private val context: Context) {
         appContext.getSystemService(Context.WINDOW_SERVICE) as? WindowManager
 
     private var rootView: View? = null
+    private var tvAvatar: TextView? = null
     private var tvName: TextView? = null
     private var tvNumber: TextView? = null
     private var tvCountdown: TextView? = null
     private var pbCountdown: ProgressBar? = null
     private var layoutButtons: LinearLayout? = null
     private var layoutSlider: LinearLayout? = null
-    private var btnCancel: Button? = null
-    private var btnCall: Button? = null
+    private var btnCancel: View? = null
+    private var btnCall: View? = null
     private var slideToCall: SlideToCallView? = null
 
     private var attached = false
@@ -98,14 +98,15 @@ class OverlayConfirmController(private val context: Context) {
         }
 
         rootView = view
+        tvAvatar = view.findViewById<TextView>(R.id.tvAvatar)
         tvName = view.findViewById<TextView>(R.id.tvName)
         tvNumber = view.findViewById<TextView>(R.id.tvNumber)
         tvCountdown = view.findViewById<TextView>(R.id.tvCountdown)
         pbCountdown = view.findViewById<ProgressBar>(R.id.pbCountdown)
         layoutButtons = view.findViewById<LinearLayout>(R.id.layoutButtons)
         layoutSlider = view.findViewById<LinearLayout>(R.id.layoutSlider)
-        btnCancel = view.findViewById<Button>(R.id.btnCancel)
-        btnCall = view.findViewById<Button>(R.id.btnCall)
+        btnCancel = view.findViewById<View>(R.id.btnCancel)
+        btnCall = view.findViewById<View>(R.id.btnCall)
         slideToCall = view.findViewById<SlideToCallView>(R.id.slideToCall)
 
         phoneNumber = number
@@ -118,6 +119,7 @@ class OverlayConfirmController(private val context: Context) {
             tvName?.visibility = View.GONE
         }
         tvNumber?.text = if (formatted.isNotBlank()) formatted else number
+        ConfirmPopupUi.setAvatar(view, name, number)
 
         val useSlider = mode == AppPrefs.MODE_SLIDER
         layoutButtons?.visibility = if (useSlider) View.GONE else View.VISIBLE
@@ -151,6 +153,7 @@ class OverlayConfirmController(private val context: Context) {
             active = this
             CallRedirectionBridge.setListener(timeoutListener)
             mainHandler.postDelayed(ticker, TICK_MS)
+            ConfirmPopupUi.animateIn(view)
             prefs.recordEvent(phoneNumber, "오버레이 표시됨")
             true
         } catch (_: Throwable) {
@@ -259,6 +262,7 @@ class OverlayConfirmController(private val context: Context) {
     }
 
     private fun clearViewRefs() {
+        tvAvatar = null
         tvName = null
         tvNumber = null
         tvCountdown = null

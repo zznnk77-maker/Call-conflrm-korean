@@ -59,10 +59,18 @@ class CallRedirectionServiceImpl : CallRedirectionService() {
             passThrough()
             return
         }
-        if (prefs.skipBluetooth && ConnectionState.isBluetoothCallDeviceConnected(this)) {
-            prefs.recordEvent(rawNumber, "블루투스 연결됨 → 건너뜀")
-            passThrough()
-            return
+        // v1.4: 모든 블루투스 기기(기존) 또는 선택한 기기에만 연결됐을 때 건너뜁니다.
+        if (prefs.skipBluetooth) {
+            val btReason = ConnectionState.bluetoothSkipReason(
+                this,
+                prefs.bluetoothSkipMode,
+                prefs.selectedBluetoothDevices
+            )
+            if (btReason != null) {
+                prefs.recordEvent(rawNumber, btReason)
+                passThrough()
+                return
+            }
         }
         if (prefs.skipCar && ConnectionState.isCarMode(this)) {
             prefs.recordEvent(rawNumber, "차량모드 → 건너뜀")

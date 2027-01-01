@@ -27,9 +27,9 @@
     <color name="danger">#E86A6A</color>
 
     <color name="track">#1F232D</color>
-    <color name="slider_track">#171A21</color>
-    <color name="slider_fill">#40D4AF67</color>
-    <color name="slider_thumb">#D4AF67</color>
+    <color name="slider_track">#1FFFFFFF</color>
+    <color name="slider_fill">#5534C759</color>
+    <color name="slider_thumb">#34C759</color>
 
     <color name="button_secondary">#1B1E26</color>
     <color name="button_secondary_pressed">#252932</color>
@@ -44,5 +44,19 @@
     <color name="switch_track_off_stroke">#323744</color>
     <color name="switch_thumb_off">#6E7482</color>
 
-    <color name="scrim">#CC040507</color>
+    <color name="scrim">#B807080A</color>
+    <!-- v1.4 iOS style call popup -->
+    <color name="ios_red">#FF3B30</color>
+    <color name="ios_green">#34C759</color>
+    <color name="ios_label">#FFFFFF</color>
+    <color name="ios_primary">#FFFFFF</color>
+    <color name="ios_secondary">#AEAEB2</color>
+    <color name="ios_tertiary">#8E8E93</color>
+    <color name="ios_sheet_top">#F226262B</color>
+    <color name="ios_sheet_bottom">#F2141417</color>
+    <color name="ios_hairline">#2EFFFFFF</color>
+    <color name="avatar_start">#FFA7B0BF</color>
+    <color name="avatar_end">#FF5C6473</color>
+    <color name="slider_border">#33FFFFFF</color>
+    <color name="slider_thumb_ring">#FFFFFF</color>
 </resources>
